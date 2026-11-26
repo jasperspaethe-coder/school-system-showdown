@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The School System Showdown</title>
+<style>
+:root {
+  --blue:#174b82; --blue2:#2369aa; --ink:#172b4d; --muted:#61738a;
+  --line:#d8e1ec; --panel:#f4f7fb; --green:#d9f4e3; --green-border:#21834b;
+  --red:#ffe0e0; --red-border:#c93636; --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#edf2f8;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+#school-showdown-v6{max-width:900px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#123e70,#2879bd);color:white;border-radius:18px;padding:28px 24px;margin-bottom:20px;box-shadow:0 8px 24px #173d6522}
+.hero h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px);letter-spacing:.3px}
+.hero p{margin:0;font-size:14px;opacity:.9}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:16px 0;box-shadow:0 3px 12px #173d650c}
+label{display:block;font-weight:700;margin-bottom:8px}
+input{width:100%;padding:13px 14px;border:1px solid #b9c8d9;border-radius:9px;font-size:16px;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:12px 18px;font-weight:700}
+.primary{background:#1e5e9d;color:white}
+.primary:hover{background:#164a7e}
+.secondary{background:#e8eef5;color:#203b59}
+button:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-weight:700}
+.progress{height:9px;background:#e7edf4;border-radius:20px;overflow:hidden;margin:13px 0 5px}
+.progress>div{height:100%;width:0;background:#2778ba;transition:width .2s}
+.question{margin:14px 0;padding:19px;border:1px solid var(--line);border-radius:13px;background:white}
+.qtitle{font-weight:700;font-size:17px;line-height:1.4;margin-bottom:13px}
+.qnumber{color:#286aa5;font-size:12px;font-weight:800;letter-spacing:1px;margin-bottom:6px}
+.options{display:grid;gap:8px}
+.option{width:100%;text-align:left;background:#f4f7fa;border:1px solid #dce4ed;color:var(--ink);padding:11px 13px;line-height:1.35}
+.option:hover{border-color:#7da6ce;background:#eef5fc}
+.option.correct{background:var(--green);border:2px solid var(--green-border);padding:10px 12px}
+.option.wrong{background:var(--red);border:2px solid var(--red-border);padding:10px 12px}
+.feedback{font-weight:700;font-size:13px;margin-top:10px;min-height:18px}
+.good{color:#18733e}.bad{color:#b52626}
+.comparison{margin-top:12px;background:#eef5fc;border-left:4px solid #327bb8;padding:11px 13px;border-radius:7px;font-size:14px;line-height:1.45}
+.comparison strong{display:block;color:#205987;font-size:11px;letter-spacing:.8px;margin-bottom:4px}
+.exam-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0}
+.hint{font-size:13px;color:var(--muted)}
+.report{background:white;border:2px solid #234f7a;border-radius:16px;padding:26px;margin:22px 0}
+.report-head{text-align:center;border-bottom:2px solid #dbe5ef;padding-bottom:18px;margin-bottom:18px}
+.report-head .eyebrow{font-size:11px;letter-spacing:2px;font-weight:800;color:#3975a8}
+.report-head h2{font-size:27px;margin:8px 0;color:#174b82}
+.student{font-size:19px;font-weight:700;margin:8px 0}
+.scoregrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.scorebox{background:#f1f5f9;border-radius:10px;padding:13px;text-align:center}
+.scorebox .value{font-size:25px;font-weight:800;color:#174b82}
+.scorebox .caption{font-size:11px;color:#63758a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.grade-line{font-size:17px;font-weight:700;text-align:center;padding:12px;background:#eaf2fa;border-radius:9px;margin:12px 0 20px}
+.report h3{font-size:15px;color:#174b82;margin:20px 0 9px}
+.subjects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subject{border:1px solid var(--line);border-radius:9px;padding:12px}
+.subject strong{display:block;margin-bottom:4px}
+.fact{background:#f1f6fb;padding:13px 15px;border-radius:9px;line-height:1.5}
+.review-item{padding:10px 0;border-bottom:1px solid #e6ebf1;font-size:13px;line-height:1.45}
+.review-item:last-child{border-bottom:0}
+.review-item .correct-answer{color:#18733e;font-weight:700}
+.report-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+@media(max-width:560px){body{padding:10px}.panel{padding:16px}.question{padding:15px}.scoregrid{grid-template-columns:1fr 1fr}.subjects{grid-template-columns:1fr}.report{padding:17px}}
+@media print{
+  body{background:white;padding:0}
+  body *{visibility:hidden!important}
+  #school-showdown-v6 #ss-report,#school-showdown-v6 #ss-report *{visibility:visible!important}
+  #school-showdown-v6 #ss-report{display:block!important;position:absolute;left:0;top:0;width:100%;margin:0;border:2px solid #234f7a;box-shadow:none}
+  .report-actions{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="school-showdown-v6">
+  <section id="ss-start">
+    <div class="hero">
+      <h1>THE SCHOOL SYSTEM SHOWDOWN</h1>
+      <p>Scotland Travel Fair 2026 · Interactive Exam</p>
+    </div>
+    <div class="panel">
+      <label for="ss-name">Enter your name</label>
+      <input id="ss-name" type="text" maxlength="40" placeholder="Your name">
+      <button class="primary" id="ss-start-btn">START EXAM</button>
+    </div>
+  </section>
+
+  <section id="ss-exam" class="hidden">
+    <div class="hero">
+      <h1>THE SCHOOL SYSTEM SHOWDOWN</h1>
+      <p>Choose one answer for each question. Your answers are checked instantly.</p>
+    </div>
+    <div class="panel">
+      <div class="topline"><span id="ss-welcome">Good luck!</span><span id="ss-progress-text">0 / 10 answered</span></div>
+      <div class="progress"><div id="ss-progress-bar"></div></div>
+    </div>
+    <div id="ss-questions"></div>
+    <div class="exam-actions">
+      <button class="primary" id="ss-submit" disabled>SUBMIT EXAM</button>
+      <span class="hint" id="ss-hint">Answer all 10 questions to submit your exam.</span>
+    </div>
+  </section>
+
+  <section id="ss-report" class="report hidden" aria-live="polite"></section>
+</div>
+
+<script>
+(() => {
+const questions = [
+ {q:"How long do children attend primary school in Bavaria?",opts:["3 years","4 years","5 years","6 years"],a:1,subject:"School Structure",comparison:"Primary school lasts seven years, from P1 to P7."},
+ {q:"Which are the three main types of secondary school?",opts:["Mittelschule, Realschule and Gymnasium","Primary, Secondary and College","High School, Middle School and University","Gymnasium, College and Academy"],a:0,subject:"School Structure",comparison:"Most pupils attend comprehensive secondary schools rather than choosing between three main school types."},
+ {q:"How many years does the G9 Gymnasium route take from Grade 5 to graduation?",opts:["6 years","7 years","8 years","9 years"],a:3,subject:"School Structure",comparison:"Secondary school runs from S1 to S6 – six school years."},
+ {q:"How many years does Scottish primary school usually last?",opts:["4 years","5 years","6 years","7 years"],a:3,subject:"School Structure"},
+ {q:"What does S1 mean in the Scottish school system?",opts:["The first year of primary school","The first year of secondary school","The final year of school","A national exam"],a:1,subject:"School Structure"},
+ {q:"What are National 5s?",opts:["A type of primary school","Scottish national school qualifications","A university degree","A school year group"],a:1,subject:"Qualifications"},
+ {q:"Which statement about Advanced Highers is correct?",opts:["They are easier than National 5s","They are only for primary pupils","They are more advanced than Highers","They are the same as National 5s"],a:2,subject:"Qualifications"},
+ {q:"True or false: Scottish primary school usually lasts three years longer than Bavarian primary school.",opts:["True","False","Only in some private schools","It depends on the university"],a:0,subject:"Qualifications"},
+ {q:"Which qualification is important for many Scottish university entry routes?",opts:["National 1","Primary Certificate","Higher","S1 Certificate"],a:2,subject:"Qualifications"},
+ {q:"Which statement best describes the difference in secondary education?",opts:["Both systems have exactly the same school structure","Scotland has no secondary schools","Bavaria has different types of secondary schools, while Scotland generally has comprehensive secondary schools","Scotland has only primary schools"],a:2,subject:"School Structure"}
+];
+const letters = ["A","B","C","D"];
+let answers = Array(questions.length).fill(null);
+let studentName = "";
+let submitted = false;
+const $ = id => document.getElementById(id);
+
+function gradeFor(score){
+ if(score>=9) return ["1","Very Good"];
+ if(score===8) return ["2","Good"];
+ if(score>=6) return ["3","Satisfactory"];
+ if(score===5) return ["4","Sufficient"];
+ if(score>=3) return ["5","Poor"];
+ return ["6","Very Poor"];
+}
+function renderQuestions(){
+ $("ss-questions").innerHTML = questions.map((q,i)=>`
+  <article class="question" id="ss-q-${i}">
+   <div class="qnumber">QUESTION ${i+1} OF 10 · ${q.subject.toUpperCase()}</div>
+   <div class="qtitle">${q.q}</div>
+   <div class="options">${q.opts.map((opt,j)=>`<button type="button" class="option" data-q="${i}" data-a="${j}">${letters[j]}. ${opt}</button>`).join("")}</div>
+   <div class="feedback" id="ss-feedback-${i}"></div>
+   <div class="comparison ${q.comparison ? "" : "hidden"}" id="ss-comparison-${i}"><strong>SCOTLAND COMPARISON</strong>${q.comparison || ""}</div>
+  </article>`).join("");
+ document.querySelectorAll(".option").forEach(btn => btn.addEventListener("click", () => {
+   if(submitted) return;
+   const i=Number(btn.dataset.q), a=Number(btn.dataset.a);
+   answers[i]=a; updateCard(i); updateProgress();
+ }));
+ questions.forEach((_,i)=>updateCard(i));
+}
+function updateCard(i){
+ const q=questions[i], selected=answers[i];
+ const card=$("ss-q-"+i);
+ card.querySelectorAll(".option").forEach((btn,j)=>{
+   btn.classList.remove("correct","wrong");
+   if(selected!==null && j===q.a) btn.classList.add("correct");
+   if(selected!==null && j===selected && selected!==q.a) btn.classList.add("wrong");
+   btn.disabled=submitted;
+ });
+ const feedback=$("ss-feedback-"+i);
+ if(selected===null){feedback.textContent="";feedback.className="feedback";}
+ else if(selected===q.a){feedback.textContent="✓ CORRECT";feedback.className="feedback good";}
+ else{feedback.textContent="✕ INCORRECT — THE CORRECT ANSWER IS "+letters[q.a];feedback.className="feedback bad";}
+ const comparison=$("ss-comparison-"+i);
+ if(q.comparison) comparison.classList.toggle("hidden",selected===null);
+}
+function updateProgress(){
+ const count=answers.filter(a=>a!==null).length;
+ $("ss-progress-text").textContent=count+" / 10 answered";
+ $("ss-progress-bar").style.width=(count*10)+"%";
+ $("ss-submit").disabled=count!==10 || submitted;
+ $("ss-hint").textContent=submitted?"Your report card is ready.":count===10?"All questions answered. You can submit your exam.":"Answer all 10 questions to submit your exam.";
+}
+function createReport(){
+ const score=answers.reduce((n,a,i)=>n+(a===questions[i].a?1:0),0);
+ const [grade,description]=gradeFor(score);
+ const subjects=["School Structure","Qualifications"].map(subject=>{
+   const list=questions.map((q,i)=>({q,i})).filter(x=>x.q.subject===subject);
+   const got=list.filter(x=>answers[x.i]===x.q.a).length;
+   const subjectScore=Math.round(got/list.length*10);
+   const [g,d]=gradeFor(subjectScore);
+   return `<div class="subject"><strong>${subject}</strong>${got} / ${list.length} correct · Grade ${g} (${d})</div>`;
+ }).join("");
+ const review=questions.map((q,i)=>{
+   const correct=answers[i]===q.a;
+   return `<div class="review-item"><strong>${i+1}. ${q.q}</strong><br>Your answer: ${letters[answers[i]]}. ${q.opts[answers[i]]}<br><span class="correct-answer">Correct answer: ${letters[q.a]}. ${q.opts[q.a]}</span>${correct?" · ✓ Correct":" · ✕ Incorrect"}</div>`;
+ }).join("");
+ $("ss-report").innerHTML=`
+  <div class="report-head">
+   <div class="eyebrow">SCOTLAND TRAVEL FAIR 2026 · OFFICIAL RESULT</div>
+   <h2>REPORT CARD</h2>
+   <div class="student">${escapeHtml(studentName || "Student")}</div>
+  </div>
+  <div class="scoregrid">
+   <div class="scorebox"><div class="value">${score}/10</div><div class="caption">Correct answers</div></div>
+   <div class="scorebox"><div class="value">${score*10}%</div><div class="caption">Percentage</div></div>
+   <div class="scorebox"><div class="value">${grade}</div><div class="caption">German grade</div></div>
+  </div>
+  <div class="grade-line">Grade ${grade} — ${description}</div>
+  <h3>SUBJECT RESULTS</h3>
+  <div class="subjects">${subjects}</div>
+  <h3>DID YOU KNOW?</h3>
+  <div class="fact">Scottish secondary school is divided into six year groups, S1 to S6. Pupils can work towards qualifications such as National 5s, Highers and Advanced Highers.</div>
+  <h3>ANSWER REVIEW</h3>
+  ${review}
+  <div class="report-actions">
+   <button class="primary" id="ss-print">PRINT REPORT CARD</button>
+   <button class="secondary" id="ss-restart">RESTART QUIZ</button>
+  </div>`;
+ $("ss-report").classList.remove("hidden");
+ $("ss-print").addEventListener("click",()=>window.print());
+ $("ss-restart").addEventListener("click",restart);
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function submit(){
+ if(answers.some(a=>a===null)||submitted)return;
+ submitted=true;
+ questions.forEach((_,i)=>updateCard(i));
+ $("ss-submit").disabled=true;
+ createReport();
+ updateProgress();
+ try{$("ss-report").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
+}
+function restart(){
+ answers=Array(questions.length).fill(null);submitted=false;studentName="";
+ $("ss-name").value="";$("ss-questions").innerHTML="";
+ $("ss-report").innerHTML="";$("ss-report").classList.add("hidden");
+ $("ss-exam").classList.add("hidden");$("ss-start").classList.remove("hidden");
+ $("ss-submit").disabled=true;
+}
+$("ss-start-btn").addEventListener("click",()=>{
+ studentName=$("ss-name").value.trim();
+ if(!studentName){$("ss-name").focus();$("ss-name").setCustomValidity("Please enter your name.");$("ss-name").reportValidity();$("ss-name").setCustomValidity("");return;}
+ answers=Array(questions.length).fill(null);submitted=false;
+ $("ss-welcome").textContent="Student: "+studentName;
+ renderQuestions();updateProgress();
+ $("ss-start").classList.add("hidden");$("ss-exam").classList.remove("hidden");
+});
+$("ss-submit").addEventListener("click",submit);
+$("ss-name").addEventListener("keydown",e=>{if(e.key==="Enter")$("ss-start-btn").click();});
+})();
+</script>
+</body>
+</html>
